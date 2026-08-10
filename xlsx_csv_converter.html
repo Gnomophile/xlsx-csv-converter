@@ -719,6 +719,12 @@ function updateCounts() {
   document.getElementById('total-count').textContent = parsedRows.length;
   document.getElementById('export-count').textContent = sel;
   document.getElementById('convert-btn').disabled = sel === 0;
+  
+  // Скрываем красный баннер об ошибках, если в файле больше нет строк с ошибками
+  const hasErrorsLeft = parsedRows.some(r => r.hasErrors);
+  if (!hasErrorsLeft && !ignoreErrors) {
+    document.getElementById('data-error-banner').style.display = 'none';
+  }
 }
 
 function toggleEdit(rowNumber) {
@@ -738,8 +744,12 @@ function updateOverride(rowNumber, key, value) {
   // Проводим повторную валидацию
   row.errors = validateRow(row, rowNumber);
   row.hasErrors = row.errors.length > 0;
+  
   if (row.hasErrors && !ignoreErrors) {
     row.selected = false;
+  } else if (!row.hasErrors) {
+    // Если ошибок больше нет — автоматически выбираем строку для выгрузки!
+    row.selected = true;
   }
 
   // Обновляем UI без полной перерисовки (чтобы не терять фокус ввода)
